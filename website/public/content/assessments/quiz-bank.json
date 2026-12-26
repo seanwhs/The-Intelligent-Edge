@@ -1,0 +1,587 @@
+{
+  "format": "edgesense-quiz-bank",
+  "version": 1,
+  "title": "The Intelligent Edge — Assessment Bank",
+  "modules": [
+    {
+      "id": "ch-01",
+      "title": "Chapter 1 — From Sensor to Insight: How AI and IoT Converge",
+      "questions": [
+        {
+          "id": "ch-01-q1",
+          "prompt": "In the sense, connect, decide, act loop, which stage turns a detected drift from baseline into a maintenance work order?",
+          "options": [
+            "Connect",
+            "Decide",
+            "Act",
+            "Sense"
+          ],
+          "answerIndex": 2,
+          "rationale": "Actuation is the stage that turns a decision into a consequence, whether that is a dashboard change, a message to a person or a ticket in the maintenance system. The decide stage only detects and classifies the anomaly, while connect and sense move or produce data without ever judging it, so they cannot originate a work order.",
+          "difficulty": "standard"
+        },
+        {
+          "id": "ch-01-q2",
+          "prompt": "A compressor protection cutoff must stop the equipment almost immediately and must keep working when the campus internet link fails. According to the placement rule, where should this decision run?",
+          "options": [
+            "In the cloud, where compute is effectively unlimited",
+            "On the site gateway",
+            "Split between the gateway and the cloud",
+            "On the device itself"
+          ],
+          "answerIndex": 3,
+          "rationale": "A decision belongs at the lowest layer that has the data it needs, reacts within the time its consequence demands and keeps working through the failures you expect, and the device is the only layer that satisfies all three for a protection cutoff. The cloud adds a round trip over a network you do not control, and even the gateway adds a hop that a local cutoff does not need.",
+          "difficulty": "standard"
+        },
+        {
+          "id": "ch-01-q3",
+          "prompt": "The Marina College pilot instruments temperature, humidity and vibration but no camera. Which reason best matches the pilot's design?",
+          "options": [
+            "Cameras are prohibited outright by privacy law in Singapore",
+            "None of the pilot's three goals needs a camera, and data minimisation kept the pilot cheap to approve and easy to explain",
+            "Video would exceed the campus Wi-Fi bandwidth cap, so no camera was affordable",
+            "Cameras cannot be powered from the pilot's budget"
+          ],
+          "answerIndex": 1,
+          "rationale": "Each channel in the pilot exists because a named decision consumes it, and none of the three goals (food safety compliance, energy savings, earlier compressor warning) requires video, which is exactly data minimisation at work. Privacy law does not ban cameras outright, and bandwidth or budget was never the stated reason, so the other options invent constraints the pilot does not have.",
+          "difficulty": "applied"
+        },
+        {
+          "id": "ch-01-q4",
+          "prompt": "Why does sending one-minute summaries plus alert events instead of raw telemetry reduce outgoing traffic by roughly an order of magnitude?",
+          "options": [
+            "The cloud applies cheaper storage rates to smaller files",
+            "Summaries compress better than raw JSON, and that is the whole story",
+            "Raw telemetry cannot carry accurate timestamps",
+            "Only a small share of decisions consumes every raw sample, so the further a byte travels from its sensor the fewer such bytes should travel"
+          ],
+          "answerIndex": 3,
+          "rationale": "The saving is structural, not a compression trick: deciding early means only summaries and alert events leave the site, because only they feed decisions, while the raw stream stays local. Compression ratios vary with payload design, and timestamping is unaffected by aggregation, so the other answers misattribute the cause.",
+          "difficulty": "deep-dive"
+        }
+      ]
+    },
+    {
+      "id": "ch-02",
+      "title": "Chapter 2 — The Architecture of an Intelligent Edge System",
+      "questions": [
+        {
+          "id": "ch-02-q1",
+          "prompt": "In the five-layer reference architecture, which layer makes ingestion idempotent and normalises timestamps?",
+          "options": [
+            "The perception layer",
+            "The analytics layer",
+            "The data middleware layer",
+            "The application and actuation layer"
+          ],
+          "answerIndex": 2,
+          "rationale": "The middleware layer receives the broker's firehose, so it is the first point where a retried message can be recognised and stored once, and where every clock's output is brought to one comparable timeline. Perception produces raw signals, analytics consume trustworthy streams, and application actuation closes the loop, so none of them owns ingestion.",
+          "difficulty": "standard"
+        },
+        {
+          "id": "ch-02-q2",
+          "prompt": "Why does the reference architecture concentrate authentication, topic filtering, buffering and rate limits at the gateway?",
+          "options": [
+            "One place to configure, audit and harden is safer than a fleet of trusting devices each making its own choices",
+            "Gateways are cheaper than cloud services",
+            "The cloud cannot reach devices on the local network",
+            "MQTT forbids security controls anywhere except the broker's edge"
+          ],
+          "answerIndex": 0,
+          "rationale": "The gateway is the site's choke point between local devices and everything beyond, which makes it the natural policy enforcement point with one place to configure, audit and harden. Cost, reachability and protocol restrictions have nothing to do with the reasoning, so the other answers invent advantages or constraints.",
+          "difficulty": "standard"
+        },
+        {
+          "id": "ch-02-q3",
+          "prompt": "A new energy report must compare this week's electricity use across five campuses. Where does this decision belong?",
+          "options": [
+            "On each fridge's device node",
+            "In the cloud, where all five campuses' datasets can meet",
+            "On the strongest campus's gateway",
+            "It cannot be computed from telemetry at all"
+          ],
+          "answerIndex": 1,
+          "rationale": "The comparison needs data from all five sites at once, and those datasets only meet cloud-side, so the cloud is the lowest layer that has the data this decision needs. Gateways and devices each hold one site's view, so neither can perform the comparison, and the decision is plainly computable from telemetry.",
+          "difficulty": "applied"
+        },
+        {
+          "id": "ch-02-q4",
+          "prompt": "Telemetry is published at QoS 1. Why must the ingestion service still be idempotent?",
+          "options": [
+            "QoS 1 guarantees exactly once delivery, so idempotence is redundant",
+            "The broker removes all duplicates before delivery at every QoS level",
+            "Idempotence only matters for QoS 0 traffic",
+            "QoS 1 guarantees at least once delivery, so duplicates can arrive when acknowledgements are lost, and processing the same message twice must leave stored data unchanged"
+          ],
+          "answerIndex": 3,
+          "rationale": "QoS 1 is at least once: when an acknowledgement is lost, the sender retransmits and the consumer can see the same message twice, so ingestion keys on identifier and sequence to make repeats harmless. The other answers misstate the QoS 1 contract or credit the broker with deduplication it does not perform.",
+          "difficulty": "deep-dive"
+        }
+      ]
+    },
+    {
+      "id": "ch-03",
+      "title": "Chapter 3 — The Sensing Layer: Raspberry Pi, GPIO and Companion Devices",
+      "questions": [
+        {
+          "id": "ch-03-q1",
+          "prompt": "Your Raspberry Pi must read an analog thermistor. What does the sensing chapter require?",
+          "options": [
+            "Nothing special, because the Pi reads analog voltages directly on any GPIO pin",
+            "An external analog-to-digital converter chip such as the MCP3008, because the Pi has no built-in ADC",
+            "A digital sensor must always be used instead, in every case",
+            "A pull-up resistor performs the analog-to-digital conversion"
+          ],
+          "answerIndex": 1,
+          "rationale": "A Pi has no built-in analog-to-digital converter, so a continuously varying voltage must pass through an external chip such as the MCP3008, which maps the voltage onto integer counts the Pi can store. GPIO pins read digital levels rather than voltages, a pull-up only defines a logic level, and digital sensors are often the better choice but not a requirement in every case.",
+          "difficulty": "standard"
+        },
+        {
+          "id": "ch-03-q2",
+          "prompt": "A push button wired to a GPIO pin reads high and low at random even when nobody presses it. Why?",
+          "options": [
+            "The pin is floating, tied to no logic level, so it drifts with ambient noise and needs a pull-up or pull-down resistor",
+            "The button is defective and must be replaced",
+            "GPIO pins output 5 volts, which corrupts the reading",
+            "The Pi's operating system is misconfigured"
+          ],
+          "answerIndex": 0,
+          "rationale": "An input wired to nothing is floating: with no defined level, it drifts with ambient electrical noise and reads high, low or randomly. A pull-up or pull-down resistor holds the line gently at a chosen level until the button actively drives it, and nothing in the symptom implicates the button, the voltage rule or the operating system.",
+          "difficulty": "standard"
+        },
+        {
+          "id": "ch-03-q3",
+          "prompt": "You must monitor fridge core temperature with the least wiring and calibration risk. Which choice best fits the chapter's guidance?",
+          "options": [
+            "A bare thermistor wired directly to a GPIO pin, avoiding extra parts",
+            "A camera reading the fridge's external dial once a minute",
+            "A digital probe such as a DS18B20-style sensor, which performs its own conversion and often arrives factory-calibrated",
+            "A humidity sensor, since temperature follows humidity closely"
+          ],
+          "answerIndex": 2,
+          "rationale": "A digital sensor does the conversion itself and often ships factory-calibrated, which removes both the external converter and the calibration risk in one choice. A bare thermistor still needs an ADC, a camera serves no stated decision, and humidity is a different measurement rather than a temperature proxy.",
+          "difficulty": "applied"
+        },
+        {
+          "id": "ch-03-q4",
+          "prompt": "Why does the chapter advise against sampling the fridge channel at 100 Hz when one reading every ten seconds is already generous?",
+          "options": [
+            "Extra samples cost storage, bandwidth, power and analysis time forever while adding information only about the changes you actually care about",
+            "The Pi's GPIO hardware cannot time events faster than 10 Hz",
+            "Fridges oscillate faster than 100 Hz, so slower sampling is required by physics",
+            "Data protection law caps how often a fridge may be measured"
+          ],
+          "answerIndex": 0,
+          "rationale": "Oversampling is a fidelity budget spent on changes nobody needs: the costs run forever while the information added is only about changes you care about, and a fridge's thermal story is fully told at one reading every ten seconds. The hardware limit, the physics claim and the legal cap named by the distractors are all invented.",
+          "difficulty": "deep-dive"
+        }
+      ]
+    },
+    {
+      "id": "ch-04",
+      "title": "Chapter 4 — Talking Between Devices: MQTT, HTTP and Resilient Messaging",
+      "questions": [
+        {
+          "id": "ch-04-q1",
+          "prompt": "Which statement about MQTT quality-of-service levels is correct?",
+          "options": [
+            "QoS 0 retries until the broker acknowledges each message",
+            "QoS 1 delivers at least once and can duplicate, while QoS 2 delivers exactly once through a four-step handshake",
+            "QoS 2 delivers at most once and is the cheapest level",
+            "QoS 1 delivers exactly once through a single acknowledgement"
+          ],
+          "answerIndex": 1,
+          "rationale": "QoS 1 is at least once: the sender retransmits until the broker acknowledges with a PUBACK, so duplicates are possible. QoS 2 is exactly once through the four-step handshake of publish, PUBREC, PUBREL and PUBCOMP, while QoS 0 is fire and forget with no acknowledgement at all, so the other options swap the guarantees between levels.",
+          "difficulty": "standard"
+        },
+        {
+          "id": "ch-04-q2",
+          "prompt": "What is a last will in MQTT?",
+          "options": [
+            "The final message a client publishes before a graceful shutdown",
+            "A broker-side configuration file listing every topic",
+            "A message the client registers at connect time that the broker publishes on its behalf if the connection dies without a graceful disconnect",
+            "A promise from the broker never to drop QoS 2 traffic"
+          ],
+          "answerIndex": 2,
+          "rationale": "A last will is registered at connect time and published by the broker when the client dies without a graceful disconnect, which is the standard way to raise a device-offline alert. It is not the client's own final message, not a configuration file, and not a delivery guarantee of any kind.",
+          "difficulty": "standard"
+        },
+        {
+          "id": "ch-04-q3",
+          "prompt": "A device publishes its readings at QoS 2, but the pipeline subscribed at QoS 0. What delivery does the pipeline experience?",
+          "options": [
+            "Exactly once, because the publisher's higher level wins",
+            "Nothing, because the broker rejects the mismatched subscription",
+            "At least once, because the broker upgrades weaker subscribers",
+            "At most once, because the guarantee a subscriber receives is capped by the weaker of the two levels"
+          ],
+          "answerIndex": 3,
+          "rationale": "QoS applies per message and the effective guarantee is capped by the weaker of the publisher's and subscriber's requested levels, so a QoS 0 subscription gets at most once delivery. The broker neither upgrades subscribers nor rejects the subscription over the mismatch, which is why idempotent ingestion matters downstream.",
+          "difficulty": "applied"
+        },
+        {
+          "id": "ch-04-q4",
+          "prompt": "A device uses a persistent session and goes offline. Which messages does the broker queue for it?",
+          "options": [
+            "All incoming messages at every QoS level",
+            "Undelivered QoS 1 and QoS 2 messages, while QoS 0 messages for offline subscribers are not queued",
+            "Only QoS 0 messages, which arrive in bulk on reconnection",
+            "None, because persistent sessions queue nothing"
+          ],
+          "answerIndex": 1,
+          "rationale": "With a persistent session, the broker stores undelivered QoS 1 and QoS 2 messages and delivers them on reconnection, while QoS 0 messages for offline subscribers are not queued. The distractors either overstate persistence to every level, invert which levels are queued, or deny queuing altogether.",
+          "difficulty": "deep-dive"
+        }
+      ]
+    },
+    {
+      "id": "ch-05",
+      "title": "Chapter 5 — From Raw Signals to Features: Streaming Data Pipelines",
+      "questions": [
+        {
+          "id": "ch-05-q1",
+          "prompt": "EdgeSense Studio uses tumbling windows of 10 samples with a tick every two seconds. What does one window cover?",
+          "options": [
+            "Twenty seconds of physical time, with each sample belonging to exactly one window",
+            "Two seconds of physical time, one sample per window",
+            "Ten seconds of physical time, with samples overlapping between windows",
+            "One minute of physical time, independent of the tick rate"
+          ],
+          "answerIndex": 0,
+          "rationale": "Ten samples at two seconds per tick means a window closes every twenty seconds, and because the window tumbles, every sample belongs to exactly one window with no overlap. The distractors ignore the tick rate, describe sliding windows, or decouple the window length from its definition entirely.",
+          "difficulty": "standard"
+        },
+        {
+          "id": "ch-05-q2",
+          "prompt": "What does the EWMA baseline's default alpha of 0.3 mean?",
+          "options": [
+            "Each new sample contributes thirty per cent of the updated baseline and accumulated history contributes the remaining seventy per cent",
+            "Thirty per cent of incoming samples are discarded as noise",
+            "The baseline refreshes only on every third sample",
+            "The baseline waits thirty samples before accepting any value"
+          ],
+          "answerIndex": 0,
+          "rationale": "The update is a blend: the new baseline is alpha times the newest sample plus one minus alpha times the previous baseline, so 0.3 puts thirty per cent weight on the new sample and seventy on history. The distractors invent discarding, skipping and warm-up behaviour, and the app's warm-up is ten samples, not thirty.",
+          "difficulty": "standard"
+        },
+        {
+          "id": "ch-05-q3",
+          "prompt": "Readings for fridge-01 arrive with sequence numbers 41, 42 and then 47. What is the best response in the pipeline?",
+          "options": [
+            "Raise a drift alert immediately against the device",
+            "Ignore the gap, because window features are unaffected by missing samples",
+            "Record the gap against the device and log it, because a window spanning it mixes two periods of physical time",
+            "Rewind the stream and synthesise the five missing readings"
+          ],
+          "answerIndex": 2,
+          "rationale": "The sequence counter advances by exactly one per sample, so a jump from 41 to 47 means five samples were lost, most likely a network dropout or QoS 0 publishing. The gate records the gap because features over a window spanning it are not comparable with their neighbours, and synthesising readings would fabricate data rather than repair it.",
+          "difficulty": "applied"
+        },
+        {
+          "id": "ch-05-q4",
+          "prompt": "Why does the app suppress alerts for the first 10 samples of every device session?",
+          "options": [
+            "The simulator needs ten samples to reach its operating speed",
+            "Ten samples are discarded to remove factory calibration values",
+            "Alerts stay disabled until the operator acknowledges the session",
+            "The baseline is seeded from the first sample and its spread starts at zero, so early z-scores are meaningless and would fire the silliest alerts right after every restart"
+          ],
+          "answerIndex": 3,
+          "rationale": "On the first sample the baseline has no history, so it is seeded with that sample and the variance estimate starts at zero; z-scores computed while the spread is still settling are meaningless, and a detector allowed to alert during warm-up produces its worst output exactly when operators are least forgiving. The pause is the app's warm-up setting, not a hardware, calibration or operator mechanism.",
+          "difficulty": "deep-dive"
+        }
+      ]
+    },
+    {
+      "id": "ch-06",
+      "title": "Chapter 6 — Classical ML at the Edge: Anomaly Detection That Explains Itself",
+      "questions": [
+        {
+          "id": "ch-06-q1",
+          "prompt": "A sensor freezes and reports the same healthy value forever. Which component of the reference stack catches this fault?",
+          "options": [
+            "The threshold rule, because the frozen value breaches a hard limit",
+            "The EWMA detector, because the value sits far from its baseline",
+            "The drift guard, because the window slope is large",
+            "The stuck guard, when a closed window's standard deviation collapses below 0.2 times the device's expected noise"
+          ],
+          "answerIndex": 3,
+          "rationale": "A frozen stream deviates from nothing: its value sits inside every limit and exactly on the baseline, so all the sample-level detectors stay quiet. The stuck guard watches the opposite signal, a window's standard deviation collapsing below 0.2 times the expected noise, and that is what raises the alarm.",
+          "difficulty": "standard"
+        },
+        {
+          "id": "ch-06-q2",
+          "prompt": "What does the 2-of-3 ensemble require in order to raise an alert?",
+          "options": [
+            "At least two of the threshold rule, EWMA detector and rolling z-score firing on the same tick",
+            "All three detectors firing on the same tick",
+            "Any single detector firing twice in a row",
+            "One detector firing and the operator confirming it"
+          ],
+          "answerIndex": 0,
+          "rationale": "The ensemble counts how many of its three members fired on the same tick and raises as soon as at least two agree, filtering each member's idiosyncratic failures. Requiring all three, or one detector twice, would defeat the purpose of voting, and operator confirmation plays no part in the mechanism.",
+          "difficulty": "standard"
+        },
+        {
+          "id": "ch-06-q3",
+          "prompt": "You inject a slow drift on the compressor. Why do the sample-level detectors stay quiet at first?",
+          "options": [
+            "The EWMA baseline follows the fault and absorbs it, so only the window-level drift guard can speak once the slope exceeds 4 slope-sigmas",
+            "Vibration devices disable their sample-level detectors to save compute",
+            "The drift has not breached the device's operating limits yet",
+            "The simulator delays all injection effects by ten ticks"
+          ],
+          "answerIndex": 0,
+          "rationale": "Because the baseline is an EWMA of the stream, a slow drift is absorbed into the baseline and never looks anomalous sample by sample; the detector adjusts to the disease. The drift guard exists precisely for this and fires when a closed window's slope exceeds 4 slope-sigmas, while disablement, limit breaches and artificial delays are invented.",
+          "difficulty": "applied"
+        },
+        {
+          "id": "ch-06-q4",
+          "prompt": "Why does the rolling z-score often miss a second outlier?",
+          "options": [
+            "The buffer is too short to hold two outliers at once",
+            "The first outlier inflates the buffer's spread, so the second is scored against a larger, poisoned denominator and produces a smaller z",
+            "The second outlier is always smaller than the first by definition",
+            "The detector empties its buffer after every alert it raises"
+          ],
+          "answerIndex": 1,
+          "rationale": "The rolling z-score divides by the standard deviation of a buffer that contains the newest sample, so the first outlier inflates the spread and the second outlier is scored against that poisoned denominator, producing a smaller z that may not fire at all. The classical remedies are excluding the newest sample from its own statistics or using a robust spread, and the distractors misdescribe the buffer or the comparison.",
+          "difficulty": "deep-dive"
+        }
+      ]
+    },
+    {
+      "id": "ch-07",
+      "title": "Chapter 7 — Deep Learning Meets Tiny Hardware: CNNs, Quantisation and TinyML",
+      "questions": [
+        {
+          "id": "ch-07-q1",
+          "prompt": "Why does int8 quantisation quarter a model's memory footprint?",
+          "options": [
+            "It deletes the least useful half of the weights and compresses the rest",
+            "Each weight and activation is stored as an 8-bit integer instead of a 32-bit float, so a value costs one byte instead of four",
+            "It converts the model into hand-written integer source code",
+            "It runs on GPUs whose memory is cheaper than edge memory"
+          ],
+          "answerIndex": 1,
+          "rationale": "Quantisation stores each weight and activation in 8-bit integers instead of 32-bit floats, so each value costs one byte instead of four and the model's footprint falls to a quarter. It does not remove weights, generate source code or depend on GPU memory, and the slight accuracy shift from snapping to 256 levels is the price you measure.",
+          "difficulty": "standard"
+        },
+        {
+          "id": "ch-07-q2",
+          "prompt": "On the deployment path of train, convert, deploy, monitor, where is the model trained?",
+          "options": [
+            "On the edge device, during the first week after deployment",
+            "On a workstation with real data from the fleet, using a held-out test set the model never trains on",
+            "Inside the browser during inference sessions",
+            "On the message broker, beside ingestion"
+          ],
+          "answerIndex": 1,
+          "rationale": "Edge models are not trained where they run: training happens on a workstation with real fleet data, the trained model is converted to TensorFlow Lite and quantised, and only the resulting artefact deploys to the edge. The distractors place training on the device, in the browser or on the broker, none of which the deployment path describes.",
+          "difficulty": "standard"
+        },
+        {
+          "id": "ch-07-q3",
+          "prompt": "A team converts a model to int8 without supplying a representative dataset. What is the most likely consequence?",
+          "options": [
+            "The conversion fails and produces no model file",
+            "The model doubles in size to compensate",
+            "The 256 levels are calibrated against the wrong ranges, so accuracy suffers silently",
+            "The model becomes lossless, because fewer levels mean fewer errors"
+          ],
+          "answerIndex": 2,
+          "rationale": "The representative dataset calibrates the 256 levels against the ranges the model actually sees; feed the converter unrepresentative values and the grid stretches or squeezes around the wrong region, so accuracy degrades without any visible error. The conversion still succeeds, the size does not grow, and losing nothing is precisely not the failure mode.",
+          "difficulty": "applied"
+        },
+        {
+          "id": "ch-07-q4",
+          "prompt": "Which fault genuinely justifies moving from classical detectors to a deep model at the edge?",
+          "options": [
+            "A temperature spike a few degrees above the baseline",
+            "A bearing fault whose signature lives in the shape of the vibration spectrum, which level-based statistics cannot see",
+            "A sensor frozen at its last healthy value",
+            "A humidity reading far outside physical plausibility"
+          ],
+          "answerIndex": 1,
+          "rationale": "Classical detectors ask how big and deep models ask what shape, so a frequency-borne fault visible in a spectrogram is exactly the boundary where deep learning earns its keep. A spike, a stuck sensor and an implausible reading are level and plausibility faults that the classical stack and quality gates already handle, so they would not justify the training data, compute and retraining story a model demands.",
+          "difficulty": "deep-dive"
+        }
+      ]
+    },
+    {
+      "id": "ch-08",
+      "title": "Chapter 8 — EdgeSense Studio: Building the Reference Application",
+      "questions": [
+        {
+          "id": "ch-08-q1",
+          "prompt": "Why does the same seed always produce the same chart in EdgeSense Studio?",
+          "options": [
+            "The chart caches the first run's screenshot and replays it",
+            "A server records each session and streams it back identically",
+            "Every simulated value flows from one mulberry32 generator whose sequence depends only on its seed",
+            "The browser freezes its clock while the simulation runs"
+          ],
+          "answerIndex": 2,
+          "rationale": "All randomness in the data path comes from one seeded pseudo-random generator, mulberry32 by default with seed 1337, and the generator's sequence depends only on its seed, so the same seed replays the same readings, scores and chart on any machine. Nothing is cached, server-recorded or clock-based, which is why determinism converts demos and tests into guarantees.",
+          "difficulty": "standard"
+        },
+        {
+          "id": "ch-08-q2",
+          "prompt": "Which module of the reference application owns tumbling windows, window features and the window-level guards?",
+          "options": [
+            "sensorSimulator",
+            "storage",
+            "exporter",
+            "pipeline"
+          ],
+          "answerIndex": 3,
+          "rationale": "The pipeline module owns the middle of the telemetry lifecycle: it buffers samples into tumbling windows, computes features when a window closes and runs the drift and stuck guards. The simulator generates telemetry, storage persists it, and the exporter serialises it, so each other option names a module with a different single responsibility.",
+          "difficulty": "standard"
+        },
+        {
+          "id": "ch-08-q3",
+          "prompt": "The portal resets the embedded sandbox remotely when a new lab exercise begins. Which message does it send?",
+          "options": [
+            "edgesense:state",
+            "edgesense:get-state",
+            "edgesense:restart",
+            "edgesense:reset"
+          ],
+          "answerIndex": 3,
+          "rationale": "The versioned embed contract has three message types: the portal sends edgesense:reset to reset the sandbox and edgesense:get-state to request a snapshot, and the app replies with edgesense:state carrying the tick count, running flag, storage mode, alert count and device list. edgesense:restart is not part of the contract at all.",
+          "difficulty": "applied"
+        },
+        {
+          "id": "ch-08-q4",
+          "prompt": "Why do the storage tests run against fake-indexeddb rather than a hand-rolled mock?",
+          "options": [
+            "A standards-faithful double exercises the real adapter code, including index creation, trimming and fallback behaviour, while an invented mock encodes only what you believed the API did",
+            "fake-indexeddb is faster than a real browser database in every case",
+            "The production application imports fake-indexeddb at runtime",
+            "IndexedDB cannot run inside automated tests at all"
+          ],
+          "answerIndex": 0,
+          "rationale": "A mock you invent tends to encode what you believed the API did, so it passes while the real path fails; a standards-faithful double makes the actual adapter code run against actual IndexedDB behaviour. Speed, production imports and test incompatibility are not the reasoning, and the shared setup still gives every test a fresh database through deterministic teardown.",
+          "difficulty": "deep-dive"
+        }
+      ]
+    },
+    {
+      "id": "ch-09",
+      "title": "Chapter 9 — Securing the Intelligent Edge",
+      "questions": [
+        {
+          "id": "ch-09-q1",
+          "prompt": "What does least privilege mean for the pilot's devices on the MQTT broker?",
+          "options": [
+            "All devices share a single admin credential so auditing stays simple",
+            "Each device holds a unique credential and broker access control scopes it to its own topics, so a compromised device cannot impersonate the fleet",
+            "Devices authenticate only during provisioning and stay anonymous afterwards",
+            "The broker accepts anonymous publishing on all campus topics"
+          ],
+          "answerIndex": 1,
+          "rationale": "Least privilege gives every device the minimum access that lets it do its job: a unique credential plus broker access control lists scoped to that device's own topics, so a stolen credential bounds the damage to one device's view. Shared credentials, anonymous publishing and post-provisioning anonymity destroy both attribution and containment.",
+          "difficulty": "standard"
+        },
+        {
+          "id": "ch-09-q2",
+          "prompt": "What is a threat model?",
+          "options": [
+            "An export of the organisation's firewall configuration",
+            "A list of every vulnerability published against the fleet's components",
+            "A written answer to what you are protecting, from whom, what they want and what you assume they can do",
+            "A certificate that no attack against the fleet can succeed"
+          ],
+          "answerIndex": 2,
+          "rationale": "Threat modelling is the discipline of naming assets, attackers, their goals and your assumptions before choosing controls, because the model tells you which controls actually defend against your attackers. A vulnerability list, a firewall export or a promise of safety replaces none of that thinking and does not guide control selection.",
+          "difficulty": "standard"
+        },
+        {
+          "id": "ch-09-q3",
+          "prompt": "Sensor streams are joined with shift rosters and can now reveal when a specific person entered a specific cold room. What follows for the system?",
+          "options": [
+            "Nothing changes until an individual files a complaint",
+            "PDPA obligations attach once data can reasonably identify individuals, shaping consent and notification, purpose limitation, protection and retention limitation",
+            "The joined dataset must be deleted immediately in all cases",
+            "Only camera-derived data is regulated, and sensor data never is"
+          ],
+          "answerIndex": 1,
+          "rationale": "A sensor stream is impersonal, but joined with rosters or access-control logs it can reasonably identify individuals, and at that point PDPA obligations attach across consent and notification, purpose limitation, protection and retention limitation. The obligations do not wait for a complaint, do not force immediate deletion in every case, and are not limited to camera data.",
+          "difficulty": "applied"
+        },
+        {
+          "id": "ch-09-q4",
+          "prompt": "The reference app validates the shape of incoming postMessage data and ignores anything without a recognised type string. Why is that not sufficient for a production deployment?",
+          "options": [
+            "postMessage cannot carry structured JSON, so validation is pointless",
+            "Shape validation proves nothing about the sender, because any page that can reach the frame can produce a well-formed message, so the origin must be checked as well",
+            "The browser strips unknown fields from messages automatically",
+            "Shape validation is too slow to run on every message"
+          ],
+          "answerIndex": 1,
+          "rationale": "A well-formed message is cheap to forge: shape validation only proves the payload matches the contract, not who sent it, so production should additionally check the origin of each message before acting, which is least privilege applied to the embed contract. JSON support, field stripping and runtime cost are not the issue.",
+          "difficulty": "deep-dive"
+        }
+      ]
+    },
+    {
+      "id": "ch-10",
+      "title": "Chapter 10 — From Pilot to Production: Operating AIoT Fleets",
+      "questions": [
+        {
+          "id": "ch-10-q1",
+          "prompt": "What is a canary rollout?",
+          "options": [
+            "Publishing the change to the entire fleet at a quiet hour",
+            "Shipping a change to a small, representative batch of production devices first and watching defined metrics on that batch before advancing",
+            "Testing a change on internal devices indefinitely before any production device sees it",
+            "Reverting the fleet whenever any user reports a fault"
+          ],
+          "answerIndex": 1,
+          "rationale": "A canary rollout ships a change to a small, representative production batch first and watches defined metrics on that batch, converting an unknown release quality into a measured one at bounded cost. Fleet-wide publishing, indefinite internal testing and user-triggered rollback are the opposite of the discipline, because the canary exists to bound the blast radius while testing on real, representative devices.",
+          "difficulty": "standard"
+        },
+        {
+          "id": "ch-10-q2",
+          "prompt": "Which combination makes an over-the-air update power-loss safe?",
+          "options": [
+            "Writing the new image over the running slot in place, as quickly as possible",
+            "Keeping the new image in memory and installing it on the next boot",
+            "Rebooting three times after installation to verify stability",
+            "Installing into an inactive A/B slot, writing atomically, and falling back to the previous slot after repeated failed boots"
+          ],
+          "answerIndex": 3,
+          "rationale": "Power-loss safety needs three properties together: installation into an inactive A/B slot so the current image is never overwritten in place, atomic writes so an interrupted install leaves either the complete new image or the untouched old one, and boot verification that falls back to the previous slot automatically after repeated failed boots. Overwriting in place or keeping images in memory is exactly what turns a power cut into a bricked device.",
+          "difficulty": "standard"
+        },
+        {
+          "id": "ch-10-q3",
+          "prompt": "Which metrics belong in the automatic rollback triggers for a model or firmware rollout?",
+          "options": [
+            "The model file's size and compression ratio",
+            "Pre-agreed operational metrics such as alert rate, precision and data completeness, whose breached thresholds revert the release without waiting for a meeting",
+            "The fleet's average temperature compared with last month",
+            "The number of open issues on the project"
+          ],
+          "answerIndex": 1,
+          "rationale": "Rollback triggers are pre-agreed metrics with thresholds that, when breached on canary devices, revert to the previous version automatically, because a rollback that requires a meeting is a rollback that happens next week. Alert rate, precision and data completeness are the operational measures named for this duty, while file size, monthly averages and issue counts are not the canary contract.",
+          "difficulty": "applied"
+        },
+        {
+          "id": "ch-10-q4",
+          "prompt": "Why do detector thresholds tuned on five golden pilot devices fail when the fleet scales?",
+          "options": [
+            "The pilot's sensors were hand-picked counterfeits",
+            "Cloud storage becomes too slow beyond a handful of devices",
+            "Fleet devices arrive in boxes, are installed by whoever is available and drift apart from day one, so thresholds tuned on golden devices meet ordinary devices whose behaviour differs",
+            "Production devices cannot be calibrated once installed"
+          ],
+          "answerIndex": 2,
+          "rationale": "A pilot optimises for a demonstration while production optimises for hundreds of ordinary days, and hardware variance arrives first: prototype devices are hand-assembled and hand-placed, fleet devices are not, so a pipeline tuned on golden devices meets its first fifty ordinary ones and the thresholds are wrong in both directions. Per-device profiles, staged rollouts and monitoring the monitors are the response, and the other answers invent causes the book does not claim.",
+          "difficulty": "deep-dive"
+        }
+      ]
+    }
+  ]
+}

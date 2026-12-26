@@ -1,0 +1,18 @@
+{
+  "generator": "matplotlib 3.x (FOSS, PSD-based licence)",
+  "licence": "CC BY-SA 4.0 (part of this repository's documentation)",
+  "note": "All quantitative panels use synthetic sample data generated in-script and are labelled illustrative.",
+  "figures": [
+    "fig-cartoon-alert-fatigue.png",
+    "fig-cartoon-my-pi.png",
+    "fig-cloud-vs-edge.png",
+    "fig-edge-architecture.png",
+    "fig-ewma-anomaly.png",
+    "fig-ml-workflow.png",
+    "fig-mlops-loop.png",
+    "fig-mqtt-topology.png",
+    "fig-security-layers.png",
+    "fig-sensor-to-insight.png",
+    "fig-windowing.png"
+  ]
+}

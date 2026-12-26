@@ -1,0 +1,48 @@
+@import "highlight.js/styles/github-dark.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { color-scheme: dark; }
+
+body { @apply bg-ink text-slate-100 font-sans antialiased; }
+
+/* Reader typography */
+.reader-md { @apply leading-7 text-slate-200; }
+.reader-md h1 { @apply text-3xl font-bold mt-8 mb-4 text-white; }
+.reader-md h2 { @apply text-2xl font-semibold mt-8 mb-3 text-accent-bright; }
+.reader-md h3 { @apply text-lg font-semibold mt-6 mb-2 text-slate-100; }
+.reader-md p { @apply my-3; }
+.reader-md ul, .reader-md ol { @apply my-3 ml-6 list-disc space-y-1; }
+.reader-md ol { @apply list-decimal; }
+.reader-md table { @apply my-4 w-full text-sm border-collapse; }
+.reader-md th { @apply bg-accent text-left px-3 py-2 font-semibold; }
+.reader-md td { @apply border-t border-white/10 px-3 py-2 align-top; }
+.reader-md code { @apply font-mono text-[0.85em] bg-white/10 rounded px-1.5 py-0.5; }
+.reader-md pre { @apply my-4 p-4 rounded-lg bg-[#0d2136] overflow-x-auto text-sm; }
+.reader-md pre code { @apply bg-transparent p-0; }
+.reader-md img { @apply max-w-full h-auto rounded-lg my-4 border border-white/10; }
+
+/* Pedagogy alert boxes rendered from corpus callouts */
+.alert { @apply my-4 rounded-lg border-l-4 p-4 text-[0.95em]; }
+.alert-title { @apply font-bold mb-1 tracking-wide text-sm uppercase; }
+.alert-keyconcept { @apply border-accent-bright bg-sky-950/40; }
+.alert-pitfall { @apply border-amber-400 bg-amber-950/30; }
+.alert-misconception { @apply border-rose-400 bg-rose-950/30; }
+.alert-applied { @apply border-emerald-400 bg-emerald-950/30; }
+.alert-analytical { @apply border-indigo-400 bg-indigo-950/30; }
+.alert-deepdive { @apply border-fuchsia-400 bg-fuchsia-950/30; }
+.alert-checkpoint { @apply border-cyan-400 bg-cyan-950/30; }
+
+/* Rigor toggles hide/show boxed levels */
+body.rigor-hide-applied .alert-applied { display: none; }
+body.rigor-hide-analytical .alert-analytical { display: none; }
+body.rigor-hide-deepdive .alert-deepdive { display: none; }
+
+@media print {
+  body { background: white !important; color: black !important; }
+  .no-print { display: none !important; }
+  .reader-md, .reader-md * { color: black !important; }
+  .reader-md table th { background: #eee !important; }
+}

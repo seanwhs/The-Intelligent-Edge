@@ -1,0 +1,258 @@
+{
+  "format": "edgesense-content-manifest",
+  "version": 1,
+  "docs": [
+    {
+      "id": "main-ch-01",
+      "title": "Chapter 1 \u2014 From Sensor to Insight: How AI and IoT Converge",
+      "category": "main",
+      "path": "content/books/main/ch-01.md",
+      "words": 2969
+    },
+    {
+      "id": "main-ch-02",
+      "title": "Chapter 2 \u2014 The Architecture of an Intelligent Edge System",
+      "category": "main",
+      "path": "content/books/main/ch-02.md",
+      "words": 2719
+    },
+    {
+      "id": "main-ch-03",
+      "title": "Chapter 3 \u2014 The Sensing Layer: Raspberry Pi, GPIO and Companion Devices",
+      "category": "main",
+      "path": "content/books/main/ch-03.md",
+      "words": 2725
+    },
+    {
+      "id": "main-ch-04",
+      "title": "Chapter 4 \u2014 Talking Between Devices: MQTT, HTTP and Resilient Messaging",
+      "category": "main",
+      "path": "content/books/main/ch-04.md",
+      "words": 2752
+    },
+    {
+      "id": "main-ch-05",
+      "title": "Chapter 5 \u2014 From Raw Signals to Features: Streaming Data Pipelines",
+      "category": "main",
+      "path": "content/books/main/ch-05.md",
+      "words": 3176
+    },
+    {
+      "id": "main-ch-06",
+      "title": "Chapter 6 \u2014 Classical ML at the Edge: Anomaly Detection That Explains Itself",
+      "category": "main",
+      "path": "content/books/main/ch-06.md",
+      "words": 3373
+    },
+    {
+      "id": "main-ch-07",
+      "title": "Chapter 7 \u2014 Deep Learning Meets Tiny Hardware: CNNs, Quantisation and TinyML",
+      "category": "main",
+      "path": "content/books/main/ch-07.md",
+      "words": 3185
+    },
+    {
+      "id": "main-ch-08",
+      "title": "Chapter 8 \u2014 EdgeSense Studio: Building the Reference Application",
+      "category": "main",
+      "path": "content/books/main/ch-08.md",
+      "words": 3295
+    },
+    {
+      "id": "main-ch-09",
+      "title": "Chapter 9 \u2014 Securing the Intelligent Edge",
+      "category": "main",
+      "path": "content/books/main/ch-09.md",
+      "words": 3423
+    },
+    {
+      "id": "main-ch-10",
+      "title": "Chapter 10 \u2014 From Pilot to Production: Operating AIoT Fleets",
+      "category": "main",
+      "path": "content/books/main/ch-10.md",
+      "words": 3529
+    },
+    {
+      "id": "main-glossary",
+      "title": "Glossary",
+      "category": "main",
+      "path": "content/books/main/glossary.md",
+      "words": 1037
+    },
+    {
+      "id": "main-references",
+      "title": "Further Reading and Standards",
+      "category": "main",
+      "path": "content/books/main/references.md",
+      "words": 553
+    },
+    {
+      "id": "workbook-answer-key",
+      "title": "Worked Answer Key",
+      "category": "workbook",
+      "path": "content/books/workbook/answer-key.md",
+      "words": 7838
+    },
+    {
+      "id": "workbook-capstone",
+      "title": "Lab 9 \u2014 Capstone: Ship a Guardian",
+      "category": "workbook",
+      "path": "content/books/workbook/capstone.md",
+      "words": 1228
+    },
+    {
+      "id": "workbook-debugging-challenges",
+      "title": "Six Debugging Challenges",
+      "category": "workbook",
+      "path": "content/books/workbook/debugging-challenges.md",
+      "words": 1378
+    },
+    {
+      "id": "workbook-lab-00-environment",
+      "title": "Lab 0 \u2014 Set Up the Workbench",
+      "category": "workbook",
+      "path": "content/books/workbook/lab-00-environment.md",
+      "words": 1131
+    },
+    {
+      "id": "workbook-lab-01-first-signals",
+      "title": "Lab 1 \u2014 First Signals: Sense and Sample",
+      "category": "workbook",
+      "path": "content/books/workbook/lab-01-first-signals.md",
+      "words": 1152
+    },
+    {
+      "id": "workbook-lab-02-mqtt-bridge",
+      "title": "Lab 2 \u2014 Publish, Subscribe, Persist",
+      "category": "workbook",
+      "path": "content/books/workbook/lab-02-mqtt-bridge.md",
+      "words": 1213
+    },
+    {
+      "id": "workbook-lab-03-pipeline-windows",
+      "title": "Lab 3 \u2014 Build the Streaming Pipeline",
+      "category": "workbook",
+      "path": "content/books/workbook/lab-03-pipeline-windows.md",
+      "words": 1266
+    },
+    {
+      "id": "workbook-lab-04-detectors-ensemble",
+      "title": "Lab 4 \u2014 Detectors and the Ensemble",
+      "category": "workbook",
+      "path": "content/books/workbook/lab-04-detectors-ensemble.md",
+      "words": 1353
+    },
+    {
+      "id": "workbook-lab-05-tinyml-plan",
+      "title": "Lab 5 \u2014 Plan a TinyML Experiment",
+      "category": "workbook",
+      "path": "content/books/workbook/lab-05-tinyml-plan.md",
+      "words": 1319
+    },
+    {
+      "id": "workbook-lab-06-edgesense-embed",
+      "title": "Lab 6 \u2014 Extend and Embed EdgeSense Studio",
+      "category": "workbook",
+      "path": "content/books/workbook/lab-06-edgesense-embed.md",
+      "words": 1152
+    },
+    {
+      "id": "workbook-lab-07-threat-model",
+      "title": "Lab 7 \u2014 Threat-Model the Cold Chain",
+      "category": "workbook",
+      "path": "content/books/workbook/lab-07-threat-model.md",
+      "words": 1266
+    },
+    {
+      "id": "workbook-lab-08-production-runbook",
+      "title": "Lab 8 \u2014 Pilot to Production Runbook",
+      "category": "workbook",
+      "path": "content/books/workbook/lab-08-production-runbook.md",
+      "words": 1156
+    },
+    {
+      "id": "workbook-rubrics",
+      "title": "Assessment Rubrics",
+      "category": "workbook",
+      "path": "content/books/workbook/rubrics.md",
+      "words": 993
+    },
+    {
+      "id": "tutorials-part-00-introduction",
+      "title": "Part 0 \u2014 Introduction and Architecture",
+      "category": "tutorials",
+      "path": "content/tutorials/part-00-introduction.md",
+      "words": 1680
+    },
+    {
+      "id": "tutorials-part-01-scaffold-and-types",
+      "title": "Part 1 \u2014 Scaffold the Project and Domain Types",
+      "category": "tutorials",
+      "path": "content/tutorials/part-01-scaffold-and-types.md",
+      "words": 2638
+    },
+    {
+      "id": "tutorials-part-02-sensor-simulator",
+      "title": "Part 2 \u2014 The Deterministic Sensor Simulator",
+      "category": "tutorials",
+      "path": "content/tutorials/part-02-sensor-simulator.md",
+      "words": 2191
+    },
+    {
+      "id": "tutorials-part-03-windows-and-features",
+      "title": "Part 3 \u2014 Windows and Features",
+      "category": "tutorials",
+      "path": "content/tutorials/part-03-windows-and-features.md",
+      "words": 2010
+    },
+    {
+      "id": "tutorials-part-04-detectors",
+      "title": "Part 4 \u2014 Streaming Detectors and the Ensemble",
+      "category": "tutorials",
+      "path": "content/tutorials/part-04-detectors.md",
+      "words": 2564
+    },
+    {
+      "id": "tutorials-part-05-storage",
+      "title": "Part 5 \u2014 Storage Adapters: Memory and IndexedDB",
+      "category": "tutorials",
+      "path": "content/tutorials/part-05-storage.md",
+      "words": 2118
+    },
+    {
+      "id": "tutorials-part-06-export-and-ui",
+      "title": "Part 6 \u2014 Export and the Dependency-Free UI",
+      "category": "tutorials",
+      "path": "content/tutorials/part-06-export-and-ui.md",
+      "words": 2317
+    },
+    {
+      "id": "tutorials-part-07-tests-and-quality-gates",
+      "title": "Part 7 \u2014 The Test Suite and Quality Gates",
+      "category": "tutorials",
+      "path": "content/tutorials/part-07-tests-and-quality-gates.md",
+      "words": 2159
+    },
+    {
+      "id": "tutorials-part-08-embed-and-deploy",
+      "title": "Part 8 \u2014 Embedding, Build and Deployment",
+      "category": "tutorials",
+      "path": "content/tutorials/part-08-embed-and-deploy.md",
+      "words": 1802
+    },
+    {
+      "id": "training-student-guide",
+      "title": "The Intelligent Edge \u2014 Student Guide",
+      "category": "training",
+      "path": "content/training/student-guide.md",
+      "words": 6687
+    },
+    {
+      "id": "training-trainer-guide",
+      "title": "The Intelligent Edge \u2014 Trainer Guide",
+      "category": "training",
+      "path": "content/training/trainer-guide.md",
+      "words": 10136
+    }
+  ]
+}

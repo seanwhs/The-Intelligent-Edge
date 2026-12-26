@@ -1,0 +1,76 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            app/package-lock.json
+            website/package-lock.json
+
+      - name: Audit repository (hygiene, licences, schemas, content depth)
+        run: node scripts/audit/run-all.mjs
+
+      - name: Build & test reference app (EdgeSense Studio)
+        run: |
+          cd app
+          npm ci
+          npm run test:run
+          npm run build
+
+      - name: Test portal (unit + component)
+        run: |
+          cd website
+          npm ci
+          npm run test:run
+
+      - name: Build portal with GitHub Pages base
+        env:
+          VITE_BASE: /${{ github.event.repository.name }}/
+        run: |
+          cd website
+          npm run build
+          ls dist/404.html
+
+      - name: Playwright smoke tests
+        run: |
+          cd website
+          npx playwright install chromium --with-deps
+          npm run e2e
+        env:
+          VITE_BASE: /intelligent-edge/
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: website/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

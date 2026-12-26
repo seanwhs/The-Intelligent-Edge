@@ -1,0 +1,28 @@
+# Node / build artifacts
+node_modules/
+dist/
+build-output/
+*.tsbuildinfo
+
+# Playwright
+playwright-report/
+test-results/
+blob-report/
+
+# Scraper / archive debris (must never exist in this repo)
+hts-cache/
+hts-log.txt
+*.whtt
+cdn-cgi/
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+
+# OS noise
+.DS_Store
+Thumbs.db
