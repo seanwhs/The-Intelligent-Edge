@@ -58,7 +58,9 @@ jobs:
           npx playwright install chromium --with-deps
           npm run e2e
         env:
-          VITE_BASE: /intelligent-edge/
+          # Must match the VITE_BASE used in the build step so preview + routes align.
+          VITE_BASE: /${{ github.event.repository.name }}/
+          CI: true
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
