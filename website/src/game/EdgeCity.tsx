@@ -58,7 +58,7 @@ function SensorNode({ node, onInject }: { node: CityNode; onInject: (id: string)
   );
 }
 
-export default function EdgeCity() {
+export default function EdgeCity({ onReady }: { onReady?: () => void } = {}) {
   const [nodes, setNodes] = useState(NODES);
   const [alerts, setAlerts] = useState(0);
   const gateway = useMemo(() => new THREE.Vector3(0, 1.6, 0), []);
@@ -90,7 +90,7 @@ export default function EdgeCity() {
         Alerts: <span className="font-bold text-accent-bright">{alerts}</span> · click a node to
         inject an anomaly, click again to start recovery
       </div>
-      <Canvas camera={{ position: [0, 7.5, 9], fov: 50 }} shadows>
+      <Canvas camera={{ position: [0, 7.5, 9], fov: 50 }} shadows onCreated={() => onReady?.()}>
         <color attach="background" args={["#081522"]} />
         <ambientLight intensity={0.6} />
         <directionalLight position={[6, 10, 4]} intensity={1.2} castShadow />

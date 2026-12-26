@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useRef, useState } from "react";
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Card } from "../ui";
 
@@ -19,37 +19,76 @@ export function GamePage() {
   const [failed, setFailed] = useState(false);
   const [mounted, setMounted] = useState(false);
   const shellRef = useRef<HTMLDivElement>(null);
+  const mountedRef = useRef(false);
 
-  // Detect successful Canvas mount; only show the failure overlay if it never appears.
+  const markMounted = useCallback(() => {
+    if (mountedRef.current) return;
+    mountedRef.current = true;
+    setMounted(true);
+    setFailed(false);
+  }, []);
+
+  // Poll + observe for a real <canvas>. Never leave the failure overlay up once
+  // the scene is present (covers lazy-chunk race and Strict Mode remounts).
   useEffect(() => {
     if (!supported) return;
-    const shell = shellRef.current;
-    if (!shell) return;
 
-    const check = () => {
-      if (shell.querySelector("canvas")) {
-        setMounted(true);
+    let cancelled = false;
+    let observer: MutationObserver | null = null;
+    let intervalId: number | undefined;
+    let timeoutId: number | undefined;
+
+    const attach = () => {
+      const shell = shellRef.current;
+      if (!shell || cancelled) return false;
+
+      const hasCanvas = () => Boolean(shell.querySelector("canvas"));
+
+      if (hasCanvas()) {
+        markMounted();
         return true;
       }
-      return false;
+
+      observer = new MutationObserver(() => {
+        if (hasCanvas()) {
+          markMounted();
+          observer?.disconnect();
+        }
+      });
+      observer.observe(shell, { childList: true, subtree: true });
+
+      // Backup poll while the EdgeCity chunk is still loading.
+      intervalId = window.setInterval(() => {
+        if (hasCanvas()) {
+          markMounted();
+          if (intervalId) window.clearInterval(intervalId);
+          observer?.disconnect();
+        }
+      }, 250);
+
+      timeoutId = window.setTimeout(() => {
+        if (!mountedRef.current && !hasCanvas()) setFailed(true);
+      }, 12_000);
+
+      return true;
     };
 
-    if (check()) return;
-
-    const observer = new MutationObserver(() => {
-      if (check()) observer.disconnect();
-    });
-    observer.observe(shell, { childList: true, subtree: true });
-
-    const t = setTimeout(() => {
-      if (!check()) setFailed(true);
-    }, 10_000);
+    // Ref may not be ready on the very first tick in some Strict Mode paths.
+    if (!attach()) {
+      const raf = requestAnimationFrame(() => attach());
+      return () => {
+        cancelled = true;
+        cancelAnimationFrame(raf);
+      };
+    }
 
     return () => {
-      observer.disconnect();
-      clearTimeout(t);
+      cancelled = true;
+      observer?.disconnect();
+      if (intervalId) window.clearInterval(intervalId);
+      if (timeoutId) window.clearTimeout(timeoutId);
     };
-  }, [supported]);
+  }, [supported, markMounted]);
 
   if (!supported) {
     return (
@@ -94,10 +133,10 @@ export function GamePage() {
             <div className="grid h-full place-items-center text-slate-400">Loading 3D scene…</div>
           }
         >
-          <EdgeCity />
+          <EdgeCity onReady={markMounted} />
         </Suspense>
         {failed && !mounted && (
-          <div className="absolute inset-0 grid place-items-center bg-ink/90 px-6 text-center text-slate-300">
+          <div className="absolute inset-0 z-20 grid place-items-center bg-ink/90 px-6 text-center text-slate-300">
             <p>
               The 3D scene did not mount. Use the{" "}
               <Link className="text-accent-bright underline" to="/live-demo">
