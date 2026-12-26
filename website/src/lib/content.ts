@@ -23,9 +23,9 @@ export interface ContentManifest {
 
 export function withBase(p: string): string {
   const base = import.meta.env.BASE_URL ?? "/";
-  return base.replace(/\/$/, "/").endsWith("/")
-    ? `${base}${p}`
-    : `${base}/${p}`;
+  const normalized = base.endsWith("/") ? base : `${base}/`;
+  const rel = p.replace(/^\//, "");
+  return `${normalized}${rel}`;
 }
 
 export async function fetchManifest(): Promise<ContentManifest> {
@@ -48,7 +48,8 @@ export function preprocessAlerts(md: string): string {
   const lines = md.split("\n");
   const out: string[] = [];
   let i = 0;
-  const re = /^>\s*\[!(KEYCONCEPT|PITFALL|MISCONCEPTION|APPLIED|ANALYTICAL|DEEPDIVE|CHECKPOINT)\]\s*(.*)$/;
+  const re =
+    /^>\s*\[!(KEYCONCEPT|PITFALL|MISCONCEPTION|APPLIED|ANALYTICAL|DEEPDIVE|CHECKPOINT)\]\s*(.*)$/;
   while (i < lines.length) {
     const m = lines[i].match(re);
     if (!m) {
@@ -72,19 +73,53 @@ export function preprocessAlerts(md: string): string {
   return out.join("\n");
 }
 
+/**
+ * Rewrite relative figure / asset URLs in rendered HTML so they resolve under
+ * the Vite base + content root, not the SPA route (/reader/...).
+ *
+ * Markdown uses paths like figures/fig-sensor-to-insight.png; files live at
+ * public/content/figures/. Absolute http(s) and data: URLs are left alone.
+ */
+export function rewriteContentUrls(html: string): string {
+  return html.replace(
+    /\b(src|href)=["']([^"']+)["']/gi,
+    (full, attr: string, url: string) => {
+      if (/^(https?:|data:|mailto:|#)/i.test(url)) {
+        return full;
+      }
+      if (url.startsWith("/") && !url.startsWith("//")) {
+        return `${attr}="${withBase(url.slice(1))}"`;
+      }
+      // figures/... → content/figures/...
+      if (url.startsWith("figures/")) {
+        return `${attr}="${withBase(`content/${url}`)}"`;
+      }
+      if (url.startsWith("content/")) {
+        return `${attr}="${withBase(url)}"`;
+      }
+      // ../figures/x.png or ./figures/x.png → content/figures/x.png
+      const cleaned = url.replace(/^(\.\.\/)+/, "").replace(/^\.\//, "");
+      if (cleaned.startsWith("figures/")) {
+        return `${attr}="${withBase(`content/${cleaned}`)}"`;
+      }
+      return `${attr}="${withBase(`content/${cleaned}`)}"`;
+    },
+  );
+}
+
 marked.setOptions({ gfm: true, breaks: false });
 
 /** Render corpus markdown into sanitised HTML with alert boxes styled. */
 export function renderMarkdown(md: string): string {
   const html = marked.parse(preprocessAlerts(md), { async: false }) as string;
-  return DOMPurify.sanitize(html, { USE_PROFILES: { html: true } });
+  const rewritten = rewriteContentUrls(html);
+  return DOMPurify.sanitize(rewritten, { USE_PROFILES: { html: true } });
 }
 
 /** Highlight every code block inside a rendered container. */
 export function highlightIn(container: HTMLElement | null): void {
   if (!container) return;
   container.querySelectorAll("pre code").forEach((el) => {
-    // highlight.js is loaded globally via the CSS theme import; call the API.
     (window as unknown as { hljs?: { highlightElement: (e: Element) => void } }).hljs
       ?.highlightElement(el);
   });
